@@ -128,7 +128,7 @@ function acceptReplacePlan(){
 }
 V.pv=()=>`<h2>Prévia do treino</h2><div class="card"><h3>${H(imp.name)}</h3>
 <div class="mu">De: ${H(imp.from||'alguém')}${imp.note?' — “'+H(imp.note)+'”':''}</div>
-<p>${imp.ex.map(e=>H(e.n)+' — '+e.s+' séries × '+H(e.r)+' reps · descanso '+Math.round(e.t/60*10)/10+' min').join('<br>')}</p>
+<p>${imp.ex.map(e=>H(e.n)+' — '+e.s+' séries de '+H(String(e.r).replace(/[–—]/g,' a '))+' reps · descanso '+Math.round(e.t/60*10)/10+' min').join('<br>')}</p>
 <p class="mu">Esta é a prévia exata do que foi enviado. Aceitar salva como treino avulso em "Recebidos" e <b>não altera seu plano nem seu perfil</b>.</p></div>
 <button class="pr" onclick="accept(0)">Aceitar e salvar (avulso)</button><div style="height:8px"></div>
 <button style="width:100%" onclick="accept(1)">Aceitar e adaptar ao meu equipamento (avulso)</button><div style="height:8px"></div>
