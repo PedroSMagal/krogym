@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="Krogym — seus treinos, sua evolução.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>KROGYM</title>
+<style>
+:root{--bg:#090909;--panel:#151515;--panel2:#202020;--line:#303030;--orange:#ff6500;--text:#f6f6f6;--muted:#aaa;--blue:#2b8995;--green:#40bd78;--red:#ff5555}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:#090909ed;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}.brand img{width:48px;height:48px;object-fit:contain;border-radius:8px}.brand b{letter-spacing:2px;font-size:19px}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1px}
+main{max-width:760px;margin:auto;padding:18px 16px}.view{display:none}.view.active{display:block}
+h1{font-size:25px;margin:8px 0 4px}h2{font-size:18px;margin:0 0 12px}p{color:var(--muted);margin:5px 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:12px 0}
+.hero{background:linear-gradient(135deg,#271306,#111);border-color:#66300e;padding:20px}.hero h1{font-size:29px}.orange{color:var(--orange)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--panel2);border-radius:13px;padding:13px}.stat strong{font-size:25px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-weight:750;background:var(--orange);color:#111;min-height:48px}.btn.secondary{background:#292929;color:var(--text);border:1px solid #444}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}.btn.full{width:100%}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions .btn{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:#101010;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
+nav button{background:transparent;border:0;color:#aaa;font-size:11px;padding:7px 2px;min-height:54px}nav button span{display:block;font-size:20px;margin-bottom:2px}nav button.active{color:var(--orange);font-weight:800}
+.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:#ccc}.field input,.field select,.field textarea{width:100%;background:#0d0d0d;color:white;border:1px solid #484848;border-radius:10px;padding:12px;min-height:48px}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.muted{color:var(--muted);font-size:13px}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:#2b1b11;color:#ff9a5c;font-size:12px}
+.exercise{padding:12px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.exercise b{display:block}.exercise small{color:var(--muted)}
+.setline{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;margin-top:8px}.setline input{min-width:0;background:#0b0b0b;color:white;border:1px solid #444;border-radius:8px;padding:10px;width:100%}
+.progress{height:9px;background:#333;border-radius:20px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--orange);width:0}
+.notice{font-size:13px;background:#1a1a1a;border-left:3px solid var(--blue);padding:11px;border-radius:8px;color:#ddd}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.empty{color:var(--muted);text-align:center;padding:22px}
+footer{text-align:center;color:#777;font-size:11px;padding:18px}
+@media(min-width:600px){main{padding-top:25px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="logo-krogym.jpg" alt="Logo Krogym"><div><b>KROGYM</b><small>TREINE. REGISTRE. EVOLUA.</small></div></div><span class="pill" id="syncState">● Salvo neste aparelho</span></header>
+<main>
+<section class="view active" id="inicio">
+  <div class="card hero"><span class="pill">BEM-VINDO AO KROGYM</span><h1>Seu treino.<br><span class="orange">Sua evolução.</span></h1><p>Consistência acima de complicação.</p><button class="btn" onclick="show('treino')">Começar treino →</button></div>
+  <div class="grid">
+    <div class="stat"><strong id="weekCount">0</strong><span>treinos registrados</span></div>
+    <div class="stat"><strong id="waterCount">0 ml</strong><span>água registrada hoje</span></div>
+    <div class="stat"><strong id="sleepCount">—</strong><span>sono registrado</span></div>
+    <div class="stat"><strong id="weightCount">—</strong><span>último peso (opcional)</span></div>
+  </div>
+  <div class="card"><h2>Seu próximo passo</h2><p id="dailyTip">Registre uma atividade e acompanhe sua consistência.</p><button class="btn secondary full" onclick="show('coach')">Conversar com o Coach</button></div>
+  <div class="notice">Se você ainda está em fase de crescimento, o app não define metas de emagrecimento, calorias ou suplementos. Para orientações individuais, converse com um profissional habilitado e um responsável.</div>
+</section>
+
+<section class="view" id="treino">
+  <h1>Treino</h1><p>Registre séries e consulte seu histórico. Os dados ficam neste aparelho, inclusive sem internet.</p>
+  <div class="card">
+    <h2>Treino de hoje</h2>
+    <div class="field"><label for="workoutName">Nome do treino</label><input id="workoutName" value="Treino livre" maxlength="50"></div>
+    <div class="field"><label for="exerciseName">Exercício</label><input id="exerciseName" placeholder="Ex.: agachamento" maxlength="60"></div>
+    <div class="row">
+      <div class="field"><label for="load">Carga (kg, opcional)</label><input id="load" type="number" min="0" step="0.5" inputmode="decimal"></div>
+      <div class="field"><label for="reps">Repetições</label><input id="reps" type="number" min="1" max="100" inputmode="numeric"></div>
+    </div>
+    <div class="actions"><button class="btn full" onclick="addSet()">Registrar série</button><button class="btn secondary" onclick="finishWorkout()">Finalizar treino</button></div>
+    <div id="liveSets" class="muted" style="margin-top:12px">Nenhuma série registrada ainda.</div>
+  </div>
+  <div class="card"><h2>Histórico recente</h2><div id="workoutHistory" class="empty">Seus treinos concluídos aparecerão aqui.</div></div>
+</section>
+
+<section class="view" id="dieta">
+  <h1>Rotina</h1><p>Registre hábitos sem transformar alimentação em competição.</p>
+  <div class="card"><h2>Água</h2><div class="stat"><strong id="waterBig">0 ml</strong><span>registrados hoje</span><div class="progress"><i id="waterBar"></i></div></div><div class="actions" style="margin-top:12px"><button class="btn" onclick="addWater(250)">+250 ml</button><button class="btn secondary" onclick="addWater(500)">+500 ml</button></div></div>
+  <div class="card"><h2>Refeições</h2><div class="field"><label for="meal">O que você comeu?</label><input id="meal" placeholder="Ex.: almoço — arroz, feijão e frango"></div><button class="btn full" onclick="addMeal()">Salvar refeição</button><div id="mealList" class="muted"></div></div>
+  <div class="card"><h2>Sono</h2><div class="field"><label for="sleep">Horas dormidas</label><input id="sleep" type="number" min="0" max="24" step="0.5" placeholder="Ex.: 8"></div><button class="btn secondary full" onclick="saveSleep()">Registrar sono</button></div>
+  <div class="notice">Não há cálculo de déficit calórico, meta de perda de peso ou prescrição de suplementos nesta versão. Alimentação e hidratação variam conforme idade, saúde, clima e atividade.</div>
+</section>
+
+<section class="view" id="social">
+  <h1>Social</h1><p>Compartilhe sua constância sem comparar corpos ou cargas.</p>
+  <div class="card"><h2>Seu mural privado</h2><div class="empty">O feed entre contas ainda não está conectado a um servidor.</div><button class="btn secondary full" onclick="exportData()">Exportar meus registros (JSON)</button></div>
+  <div class="card"><h2>Desafio de consistência</h2><p>Marque os dias em que você fez uma atividade ou descansou conforme seu planejamento.</p><div id="streakText" class="pill">Comece no seu ritmo</div></div>
+</section>
+
+<section class="view" id="perfil">
+  <h1>Perfil e privacidade</h1><p>Seus dados pertencem a você.</p>
+  <div class="card"><h2>Preferências</h2>
+    <div class="field"><label for="nickname">Como quer ser chamado (opcional)</label><input id="nickname" maxlength="30" placeholder="Seu apelido"></div>
+    <button class="btn full" onclick="saveProfile()">Salvar perfil</button>
+  </div>
+  <div class="card"><h2>Seus dados</h2><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar JSON</button><button class="btn ghost" onclick="clearData()">Apagar dados locais</button></div><p class="muted">Apagar remove os registros deste navegador. Esta versão não cria conta nem envia seus dados para servidores.</p></div>
+  <div class="card"><h2>Sobre esta versão</h2><p>Protótipo PWA offline-first. Instalação disponível em navegadores compatíveis. Recursos online (contas, feed, sincronização e envio de treinos) ainda não foram implementados.</p><p class="muted">KROGYM • versão inicial 0.1</p></div>
+</section>
+
+<section class="view" id="coach">
+  <h1>Coach Krogym</h1><p>Assistente de regras simples — não é médico, nutricionista ou personal trainer.</p>
+  <div class="card"><h2>Como posso ajudar?</h2>
+    <div class="field"><label for="coachInput">Escreva sua intenção</label><input id="coachInput" placeholder="Ex.: quero trocar um exercício"></div>
+    <button class="btn full" onclick="coachReply()">Enviar</button>
+    <div id="coachAnswer" class="notice" style="margin-top:12px">Posso ajudar a organizar registros, lembrar de descansar e explicar as funções do app.</div>
+  </div>
+  <div class="card"><h2>Regras de segurança</h2><p>Não treine com dor persistente. Interrompa uma atividade que provoque dor ou mal-estar e procure orientação profissional. Não use este app para testar cargas máximas sem supervisão.</p></div>
+</section>
+<footer>KROGYM • Seus registros ficam no seu aparelho nesta versão.</footer>
+</main>
+<nav aria-label="Navegação principal">
+<button class="active" data-view="inicio" onclick="show('inicio')"><span>⌂</span>Início</button>
+<button data-view="treino" onclick="show('treino')"><span>▣</span>Treino</button>
+<button data-view="dieta" onclick="show('dieta')"><span>♡</span>Rotina</button>
+<button data-view="social" onclick="show('social')"><span>◎</span>Social</button>
+<button data-view="perfil" onclick="show('perfil')"><span>◉</span>Perfil</button>
+</nav>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "KROGYM",
+  "short_name": "KROGYM",
+  "description": "Seus treinos, sua evolução.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [{"src":"logo-krogym.jpg","sizes":"any","type":"image/jpeg","purpose":"any"}]
+}
