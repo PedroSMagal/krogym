@@ -25,3 +25,14 @@ Testar no computador: `python3 -m http.server 8000` e abrir `http://localhost:80
 - **Enviar treino** funciona por código de texto (WhatsApp), sem servidor; link, QR e modo personal com revogação exigem servidor.
 - Sem animações de exercício, fotos de progresso, lembretes por notificação, Strava, unidade lb e técnicas como drop set.
 - Recuperação muscular, 1RM, % de gordura e calorias são estimativas, não medição médica.
+
+## Rodada 2 de correções (20/12/2026)
+- Aba Social funcionando (local/offline: enviar/receber por código, link e QR; feed com amigos aguarda servidor).
+- Enviar treino fiel: prévia idêntica ao enviado, botões Copiar/Compartilhar, link com `#r=` que abre direto na prévia e QR Code gerado no aparelho (`qr.js`, sem biblioteca externa). Formato compacto `KG3.`; códigos `KG1.` antigos continuam legíveis.
+- Aceitar/adaptar salva como treino avulso e nunca altera perfil nem plano; substituir o plano só com confirmação explícita.
+- Referências corrigidas (logo/ícones na raiz, sem `cloud.js`/`config.js`/`vendor/`): todo arquivo citado existe e o service worker (`krogym-v3`) cacheia a lista completa para abrir offline.
+- Plano equilibrado: panturrilha e glúteos incluídos, ~8 séries duras/semana nos músculos grandes do iniciante (diretas; bíceps/tríceps/panturrilha menos, contando o trabalho indireto).
+- Proteína padrão 2,0 g/kg (2,2 em perda de gordura), com a conta mostrada na aba Dieta.
+- Exportar baixa arquivo JSON; importar/restaurar aceita esse arquivo. Contato do responsável (LGPD) editável no Perfil e exibido na política.
+- Finalizar treino incompleto pede confirmação; trocar exercício mostra lista de substitutos, não transfere séries feitas e tem desfazer.
+- Arquivos novos: `fixes.js` (correções) e `qr.js` (QR local). Limites honestos: sem conta/sincronização/feed em tempo real, sem GIFs de exercício, sem Strava/música nesta versão.

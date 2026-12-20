@@ -1,5 +1,5 @@
 // Krogym — núcleo: dados, plano (Coach), treino ao vivo, telas base
-const LOGO="icons/logo.png";
+const LOGO="logo.png";
 // ===== Dados do app (tudo fica no aparelho, em IndexedDB) =====
 let S={p:null,plan:null,idx:0,log:[],water:{},wt:[],cur:null,saved:[],pr:{},sum:null},tab='home',rt=null,rs=0,imp=null;
 const db=new Promise(r=>{try{const q=indexedDB.open('krogym',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
@@ -9,28 +9,52 @@ const today=()=>new Date().toLocaleDateString('sv');
 const $=s=>document.querySelector(s);
 function ask(m,f){$('#mm').textContent=m;$('#md').style.display='flex';$('#my').onclick=()=>{$('#md').style.display='none';f()};$('#mn').onclick=()=>$('#md').style.display='none'}
 // ===== Banco de exercícios próprio: [nome, equipamento, composto?] =====
-const EX={peito:[['Supino reto com barra','bar',1],['Supino com halteres','dumb',1],['Flexão de braço','body',1],['Crucifixo na máquina','mach',0]],
-costas:[['Remada curvada','bar',1],['Puxada na frente','mach',1],['Remada com halter','dumb',1],['Remada sentada','mach',0]],
-ombros:[['Desenvolvimento com halteres','dumb',1],['Desenvolvimento na máquina','mach',1],['Elevação lateral','dumb',0]],
-biceps:[['Rosca alternada','dumb',0],['Rosca direta','bar',0]],
-triceps:[['Mergulho no banco','body',0],['Tríceps na polia','mach',0],['Tríceps testa','bar',0]],
-quad:[['Agachamento goblet','dumb',1],['Agachamento livre','bar',1],['Leg press','mach',1],['Cadeira extensora','mach',0]],
-post:[['Stiff com halteres','dumb',1],['Stiff','bar',1],['Elevação pélvica','body',1],['Mesa flexora','mach',0]]};
-const MN={peito:'Peito',costas:'Costas',ombros:'Ombros',biceps:'Bíceps',triceps:'Tríceps',quad:'Quadríceps',post:'Posterior'};
-const T={push:['peito','peito','ombros','triceps','triceps'],pull:['costas','costas','biceps','biceps'],legs:['quad','post','quad','post'],up:['peito','costas','ombros','biceps','triceps'],low:['quad','post','quad','post'],full:['quad','peito','costas','post','ombros','biceps','triceps']};
+const EX={
+peito:[['Supino reto com barra','bar',1],['Supino com halteres','dumb',1],['Supino na máquina','mach',1],['Flexão de braço','body',1],['Crucifixo na máquina','mach',0],['Crucifixo com halteres','dumb',0]],
+costas:[['Remada curvada','bar',1],['Puxada na frente','mach',1],['Remada com halter','dumb',1],['Remada sentada','mach',0],['Puxada com halter','dumb',0]],
+ombros:[['Desenvolvimento com halteres','dumb',1],['Desenvolvimento na máquina','mach',1],['Desenvolvimento com barra','bar',1],['Elevação lateral','dumb',0],['Elevação lateral na polia','mach',0]],
+biceps:[['Rosca alternada','dumb',0],['Rosca direta','bar',0],['Rosca na polia','mach',0],['Rosca martelo','dumb',0]],
+triceps:[['Tríceps na polia','mach',0],['Tríceps testa','bar',0],['Tríceps francês com halter','dumb',0],['Mergulho no banco','body',0]],
+quad:[['Agachamento livre','bar',1],['Leg press','mach',1],['Agachamento goblet','dumb',1],['Cadeira extensora','mach',0],['Afundo com halteres','dumb',0]],
+post:[['Stiff','bar',1],['Stiff com halteres','dumb',1],['Mesa flexora','mach',0],['Flexora em pé','mach',0]],
+glut:[['Elevação pélvica','body',1],['Elevação pélvica com barra','bar',1],['Cadeira abdutora','mach',0],['Coice na polia','mach',0]],
+pant:[['Panturrilha em pé','mach',0],['Panturrilha sentado','mach',0],['Panturrilha com halteres','dumb',0],['Panturrilha no degrau','body',0]]};
+const MN={peito:'Peito',costas:'Costas',ombros:'Ombros',biceps:'Bíceps',triceps:'Tríceps',quad:'Quadríceps',post:'Posterior',glut:'Glúteos',pant:'Panturrilha'};
+const T={push:['peito','ombros','triceps'],pull:['costas','biceps'],legs:['quad','post','glut','pant'],up:['peito','costas','ombros','biceps','triceps'],low:['quad','post','glut','pant'],full:['quad','peito','costas','post','ombros','biceps','triceps','pant']};
 const TN={push:'Empurrar',pull:'Puxar',legs:'Pernas',up:'Superior',low:'Inferior',full:'Corpo todo'};
 const LV={1:'Iniciante',2:'Intermediário',3:'Avançado'};
 // ===== Coach: motor de regras (sem IA externa) =====
-function build(p){const n=+p.days,seq=n<=3?Array(n).fill('full'):n==4?['up','low','up','low']:n==5?['push','pull','legs','up','low']:['push','pull','legs','push','pull','legs'];
- const slots={};seq.forEach(t=>T[t].forEach(m=>slots[m]=(slots[m]||0)+1));
- const target=p.goal=='manter'?6:{1:8,2:12,3:16}[p.lvl]; // séries duras/músculo/semana (ver aba Ciência)
- const days=seq.map((t,i)=>{const out=[],cnt={};T[t].forEach(m=>{const k=cnt[m]||0;cnt[m]=k+1;
-  const L=EX[m].filter(x=>p.loc=='gym'||x[1]=='dumb'||x[1]=='body'),x=L[(k+i)%L.length],s=Math.min(5,Math.max(2,Math.round(target/slots[m])));
-  const o=out.find(e=>e.n==x[0]);o?o.s+=s:out.push({n:x[0],m,e:x[1],c:x[2],s,r:x[2]?'6–10':'10–15',t:x[2]?150:90})});
-  out.sort((a,b)=>b.c-a.c);return{name:TN[t]+' '+String.fromCharCode(65+i),ex:out}});
- return{days,target}}
+function build(p){
+ const n=+p.days,seq=n<=3?Array(n).fill('full'):n==4?['up','low','up','low']:n==5?['push','pull','legs','up','low']:['push','pull','legs','push','pull','legs'];
+ // Séries duras diretas/músculo/semana. Bíceps/tríceps recebem trabalho indireto
+ // dos compostos (conta ~0,5), por isso o alvo direto é menor. Panturrilha idem.
+ const base=p.goal=='manter'?{peito:6,costas:6,ombros:5,biceps:3,triceps:3,quad:6,post:6,glut:5,pant:5}
+  :{1:{peito:8,costas:8,ombros:6,biceps:4,triceps:4,quad:8,post:8,glut:6,pant:6},
+    2:{peito:12,costas:12,ombros:9,biceps:6,triceps:6,quad:12,post:12,glut:9,pant:8},
+    3:{peito:16,costas:16,ombros:12,biceps:8,triceps:8,quad:16,post:16,glut:12,pant:10}}[p.lvl];
+ const freq={};seq.forEach(t=>T[t].forEach(m=>freq[m]=(freq[m]||0)+1));
+ const days=seq.map((t,i)=>{
+  const out=[];
+  T[t].forEach((m,mi)=>{
+   const total=Math.max(2,Math.min(6,Math.round(base[m]/freq[m])));
+   const L=EX[m].filter(x=>p.loc=='gym'||x[1]=='dumb'||x[1]=='body');
+   // 4+ séries no dia: divide em 2 exercícios (composto + isolador) p/ variar o estímulo
+   const parts=total>=4?[Math.ceil(total/2),Math.floor(total/2)]:[total];
+   parts.forEach((sets,pi)=>{
+    const pool=pi==0?L.filter(x=>x[2]==1):L.filter(x=>x[2]==0);
+    const list=pool.length?pool:L;
+    const x=list[(i+mi+pi)%list.length];
+    if(out.some(e=>e.n==x[0]))return;
+    out.push({n:x[0],m,e:x[1],c:x[2],s:sets,r:x[2]?'6–10':'10–15',t:x[2]?150:90});
+   });
+  });
+  out.sort((a,b)=>b.c-a.c);
+  return{name:TN[t]+' '+String.fromCharCode(65+i),ex:out};
+ });
+ return{days,target:base.peito,targets:base};
+}
 function targets(p){const w=+p.kg,m=p.sex=='m';const bmr=10*w+6.25*p.cm-5*p.age+(m?5:-161),f=+p.days<=3?1.375:+p.days<=5?1.55:1.725;
- const tdee=bmr*f,kcal=Math.round(tdee*(p.goal=='ganhar'?1.1:p.goal=='perder'?0.85:1)),pro=Math.round(w*(p.goal=='perder'?2:1.8)),fat=Math.round(w*0.9),carb=Math.max(0,Math.round((kcal-pro*4-fat*9)/4));
+ const tdee=bmr*f,kcal=Math.round(tdee*(p.goal=='ganhar'?1.1:p.goal=='perder'?0.85:1)),pro=Math.round(w*(p.goal=='perder'?2.2:2)),fat=Math.round(w*0.9),carb=Math.max(0,Math.round((kcal-pro*4-fat*9)/4));
  return{kcal,pro,fat,carb,water:Math.round(w*35),fib:Math.round(kcal/1000*14)}}
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 function trend(){const w=S.wt.slice().sort((a,b)=>a.d<b.d?-1:1).map(x=>x.kg);if(w.length<14)return'Registre o peso por 14 dias para o Coach avaliar o ritmo (média de 7 dias).';
@@ -51,7 +75,7 @@ function stopRest(){clearInterval(rt);$('#rest').style.display='none'}
 function finish(){const c=S.cur;let vol=0,prs=[],ex=[];c.ex.forEach((e,i)=>{const ss=c.sets[i].filter(s=>s.done).map(s=>({kg:+s.kg||0,reps:+s.reps}));ss.forEach(s=>{vol+=s.kg*s.reps;const o=s.kg*(1+s.reps/30);if(s.kg>0&&o>(S.pr[e.n]||0)){S.pr[e.n]=o;if(!prs.includes(e.n))prs.push(e.n)}});ex.push({n:e.n,sets:ss})});
  const dur=Math.round((Date.now()-c.t0)/60000);S.log.push({d:today(),name:c.name,vol,dur,ex});if(c.plan)S.idx++;S.sum={vol,dur,prs,name:c.name};S.cur=null;stopRest();save();tab='sum';render()}
 // ===== Enviar/receber treino por código (sem servidor) =====
-const enc=o=>'KG1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+enc=o=>'KG1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 function dec(s){try{const o=JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^KG1\./,'')))));if(!o.ex||!o.ex.length)throw 0;return o}catch(e){return null}}
 function preview(){const v=$('#code').value,o=dec(v);imp=o;if(!o){toast('Código inválido. Peça para a pessoa enviar de novo.');return}render()}
 function adapt(o){if(S.p.loc=='gym')return o.ex;return o.ex.map(e=>{if(e.e=='dumb'||e.e=='body')return e;const x=EX[e.m].find(y=>y[1]=='dumb'||y[1]=='body');return x?{...e,n:x[0],e:x[1],c:x[2]}:e})}
