@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Krogym</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff6a00">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="app" aria-live="polite"></main>
+<div id="rest" role="timer"><span id="rt"></span><button onclick="stopRest()">Pular</button></div>
+<nav id="nav" aria-label="Principal"></nav>
+<div id="md" role="dialog" aria-modal="true"><div><p id="mm"></p><div class="row"><button id="mn" style="flex:1">Cancelar</button><button id="my" class="pr" style="flex:1">Confirmar</button></div></div></div>
+<script src="app.js"></script>
+<script src="extra.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
+</body></html>
