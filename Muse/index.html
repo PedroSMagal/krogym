@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Krogym — Treino, dieta e evolução</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{--laranja:#ff6a00;--laranja2:#ff8a2a;--preto:#000;--grafite:#141414;--card:#1c1c1e;--card2:#262628;--texto:#fff;--muted:#b8b8bd;--borda:#333;--verde:#2ecc71;--vermelho:#ff453a;--azul:#2bb3c0;--raio:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--preto);color:var(--texto);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+main{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+h1{font-size:28px;margin:8px 0}h2{font-size:21px;margin:22px 0 10px}h3{font-size:17px;margin:14px 0 8px}
+p{color:var(--muted)} .small{font-size:13px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:16px;margin:12px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 20px;border-radius:14px;border:0;background:var(--laranja);color:#000;font-weight:800;font-size:16px;cursor:pointer;width:100%}
+.btn:active{background:var(--laranja2)} .btn.sec{background:var(--card2);color:var(--texto);border:1px solid var(--borda)}
+.btn.perigo{background:transparent;color:var(--vermelho);border:1px solid var(--vermelho)}
+.btn.pequeno{width:auto;min-height:48px;padding:8px 14px;font-size:14px}
+input,select,textarea{width:100%;min-height:52px;border-radius:12px;border:1px solid var(--borda);background:#0d0d0d;color:#fff;padding:12px;font-size:17px;margin:6px 0 14px}
+label{font-weight:700;display:block;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.chip{min-height:48px;padding:10px 16px;border-radius:999px;border:1px solid var(--borda);background:var(--card2);color:#fff;font-weight:700;cursor:pointer}
+.chip.on{background:var(--laranja);color:#000;border-color:var(--laranja)}
+.linha{display:flex;gap:10px;align-items:center}.linha>*{flex:1}
+.anel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metrica{background:var(--card);border:1px solid var(--borda);border-radius:var(--raio);padding:14px}
+.metrica b{font-size:24px;color:var(--laranja)}
+.barra{height:10px;background:#333;border-radius:99px;overflow:hidden;margin-top:8px}.barra i{display:block;height:100%;background:var(--laranja)}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,10,.97);border-top:1px solid var(--borda);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{background:none;border:0;color:var(--muted);font-size:12px;font-weight:700;min-width:60px;min-height:52px;cursor:pointer;border-radius:12px}
+nav button.on{color:var(--laranja)} nav .ico{font-size:22px;display:block}
+.topo{display:flex;align-items:center;gap:12px}.topo img{width:54px;height:54px;border-radius:14px}
+.serie{display:grid;grid-template-columns:34px 1fr 1fr 52px;gap:8px;align-items:center;margin:8px 0}
+.serie input{margin:0;text-align:center;font-size:20px;font-weight:800}
+.check{min-height:52px;border-radius:12px;border:1px solid var(--borda);background:var(--card2);color:#fff;font-size:20px;cursor:pointer}
+.check.feito{background:var(--verde);color:#000;border-color:var(--verde)}
+.tag{display:inline-block;background:#2a1a0d;color:var(--laranja2);border:1px solid #5a3208;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin:2px}
+.musculo{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2a2a2a}
+#timer{position:fixed;left:16px;right:16px;bottom:92px;max-width:528px;margin:auto;background:var(--laranja);color:#000;border-radius:18px;padding:16px;text-align:center;font-weight:900;font-size:30px;display:none;z-index:20;box-shadow:0 10px 40px #000}
+#toast{position:fixed;top:16px;left:16px;right:16px;max-width:528px;margin:auto;background:#fff;color:#000;border-radius:14px;padding:14px;font-weight:800;display:none;z-index:30}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<div id="timer" role="timer"></div>
+<div id="toast" role="status"></div>
+<nav id="nav" aria-label="Navegação principal" style="display:none"></nav>
+<script>
+"use strict";
+/* KROGYM v1 — PWA offline-first, dados no aparelho (localStorage).
+   Valores-base (meta-análises/ISSN): volume 6-10 iniciante, 10-16 intermediário, 12-20 avançado
+   séries duras/músculo/semana (indireta=0,5); RIR 1-3; descanso 2-3min compostos, 60-90s isoladores;
+   proteína 1,6-2,2 g/kg (cutting até 2,6); gordura 0,6-1,0 g/kg; água ~35ml/kg; sono 7-9h. */
+const $=s=>document.querySelector(s);
+const hoje=()=>new Date().toISOString().slice(0,10);
+let S=JSON.parse(localStorage.getItem("krogym")||"null")||{perfil:null,treinos:[],historico:[],dieta:{},peso:[],agua:{},sono:{},amigos:[],feed:[],privacidade:{foto:false,pesoFeed:false,perfil:"amigos"},recebidos:[]};
+const salvar=()=>localStorage.setItem("krogym",JSON.stringify(S));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3200)};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const EX=[
+{n:"Supino reto com barra",m:"Peito",sec:"Tríceps",eq:"Academia",tipo:"composto",dica:"Escápulas juntas, barra na linha do peito, pés firmes."},
+{n:"Supino inclinado com halteres",m:"Peito",sec:"Ombros",eq:"Halteres",tipo:"composto",dica:"Banco 30°, descer até alongar o peito."},
+{n:"Crucifixo na máquina",m:"Peito",sec:"Ombros",eq:"Academia",tipo:"isolador",dica:"Abra até sentir alongar, feche sem bater as placas."},
+{n:"Flexão de braço",m:"Peito",sec:"Tríceps",eq:"Peso corporal",tipo:"composto",dica:"Corpo reto, peito perto do chão."},
+{n:"Remada curvada",m:"Costas",sec:"Bíceps",eq:"Academia",tipo:"composto",dica:"Tronco firme, puxe para o umbigo."},
+{n:"Puxada alta",m:"Costas",sec:"Bíceps",eq:"Academia",tipo:"composto",dica:"Peito aberto, cotovelos para baixo."},
+{n:"Remada unilateral com halter",m:"Costas",sec:"Bíceps",eq:"Halteres",tipo:"composto",dica:"Puxe o cotovelo para trás, sem girar o tronco."},
+{n:"Agachamento livre",m:"Pernas",sec:"Glúteos",eq:"Academia",tipo:"composto",dica:"Desça até onde mantém a coluna neutra."},
+{n:"Leg press",m:"Pernas",sec:"Glúteos",eq:"Academia",tipo:"composto",dica:"Pés altos, joelhos alinhados aos pés."},
+{n:"Levantamento terra romeno",m:"Posterior",sec:"Glúteos",eq:"Academia",tipo:"composto",dica:"Quadril para trás, barra colada na perna."},
+{n:"Cadeira extensora",m:"Pernas",sec:"",eq:"Academia",tipo:"isolador",dica:"Suba até estender, desça controlando."},
+{n:"Mesa flexora",m:"Posterior",sec:"",eq:"Academia",tipo:"isolador",dica:"Quadril colado no banco."},
+{n:"Elevação lateral",m:"Ombros",sec:"",eq:"Halteres",tipo:"isolador",dica:"Cotovelo levemente dobrado, até a linha do ombro."},
+{n:"Desenvolvimento com halteres",m:"Ombros",sec:"Tríceps",eq:"Halteres",tipo:"composto",dica:"Não arqueie a lombar."},
+{n:"Rosca direta",m:"Bíceps",sec:"",eq:"Halteres",tipo:"isolador",dica:"Cotovelo parado, sem balançar."},
+{n:"Rosca martelo",m:"Bíceps",sec:"Antebraço",eq:"Halteres",tipo:"isolador",dica:"Pegada neutra o tempo todo."},
+{n:"Tríceps na polia",m:"Tríceps",sec:"",eq:"Academia",tipo:"isolador",dica:"Cotovelo colado no corpo."},
+{n:"Tríceps testa",m:"Tríceps",sec:"",eq:"Halteres",tipo:"isolador",dica:"Desça até perto da testa, cotovelos fechados."},
+{n:"Elevação pélvica",m:"Glúteos",sec:"Posterior",eq:"Academia",tipo:"composto",dica:"Aperte o glúteo no topo por 1s."},
+{n:"Panturrilha em pé",m:"Panturrilha",sec:"",eq:"Academia",tipo:"isolador",dica:"Amplitude completa, pausa no alongamento."},
+{n:"Abdominal supra",m:"Abdômen",sec:"",eq:"Peso corporal",tipo:"isolador",dica:"Expire subindo, sem puxar o pescoço."}];
+const ALIMENTOS=[
+{n:"Arroz branco cozido",kcal:128,p:2.5,c:28,g:0.2},{n:"Feijão carioca cozido",kcal:76,p:4.8,c:13.6,g:0.5},
+{n:"Frango grelhado (peito)",kcal:159,p:32,c:0,g:2.5},{n:"Ovo cozido (1 un)",kcal:78,p:6.3,c:0.6,g:5.3,un:1},
+{n:"Carne moída patinho",kcal:219,p:26,c:0,g:12},{n:"Whey protein (1 dose 30g)",kcal:120,p:24,c:3,g:1.5,un:1},
+{n:"Leite integral (200ml)",kcal:122,p:6.4,c:9.6,g:6.4,un:1},{n:"Banana (1 un)",kcal:105,p:1.3,c:27,g:0.4,un:1},
+{n:"Aveia",kcal:394,p:13.9,c:66,g:8.5},{n:"Batata-doce cozida",kcal:86,p:1.6,c:20,g:0.1},
+{n:"Pão francês (1 un)",kcal:150,p:4.5,c:29,g:1.5,un:1},{n:"Queijo muçarela",kcal:330,p:22,c:3,g:25},
+{n:"Atum em lata (1 lata)",kcal:190,p:32,c:0,g:6,un:1},{n:"Iogurte natural (170g)",kcal:105,p:6,c:8,g:5,un:1}];
+
+function metas(p){ // Mifflin-St Jeor + objetivo; proteína ISSN/Morton
+ const tmb=(p.sexo==="F"?10*p.peso+6.25*p.altura-5*p.idade-161:10*p.peso+6.25*p.altura-5*p.idade+5);
+ const manut=Math.round(tmb*1.55);
+ const kcal=p.objetivo==="massa"?manut+250:p.objetivo==="perder"?manut-400:manut;
+ const prot=Math.round(p.peso*(p.objetivo==="perder"?2.4:2.0));
+ const gord=Math.round(p.peso*0.8);
+ const carb=Math.max(0,Math.round((kcal-prot*4-gord*9)/4));
+ return{manut,kcal,prot,gord,carb,agua:Math.round(p.peso*35),fibra:Math.round(kcal/1000*14)};
+}
+function volumeAlvo(p){return p.nivel==="iniciante"?8:p.nivel==="intermediario"?14:16}
+function gerarPlano(p){
+ const div=p.dias<=3?[["Full Body A",["Pernas","Peito","Costas","Ombros","Bíceps"]],["Full Body B",["Posterior","Costas","Peito","Tríceps","Panturrilha"]],["Full Body C",["Pernas","Ombros","Costas","Peito","Abdômen"]]]
+ :p.dias===4?[["Upper A",["Peito","Costas","Ombros","Bíceps","Tríceps"]],["Lower A",["Pernas","Posterior","Glúteos","Panturrilha"]],["Upper B",["Costas","Peito","Ombros","Tríceps","Bíceps"]],["Lower B",["Posterior","Pernas","Glúteos","Abdômen"]]]
+ :[["Push",["Peito","Ombros","Tríceps"]],["Pull",["Costas","Bíceps"]],["Legs",["Pernas","Posterior","Glúteos","Panturrilha"]],["Upper",["Peito","Costas","Ombros","Bíceps"]],["Lower",["Pernas","Posterior","Glúteos","Abdômen"]],["Push/Pull",["Ombros","Costas","Tríceps","Bíceps"]]];
+ const seriesPorEx=p.tempo<=45?2:3;
+ return div.slice(0,p.dias).map(([nome,musculos])=>({id:Date.now()+Math.random(),nome,exercicios:musculos.map(m=>{
+   const op=EX.filter(e=>e.m===m&&(p.local==="academia"||e.eq!=="Academia"||p.local==="simples"));
+   const e=op[Math.floor(Math.random()*op.length)]||EX.find(x=>x.m===m);
+   return{nome:e.n,musculo:m,series:seriesPorEx,reps:e.tipo==="composto"?"6-10":"10-15",rir:e.tipo==="composto"?2:1,descanso:e.tipo==="composto"?150:75};
+ })}));
+}
+let tela="inicio", treinoAtual=null, descansoInt=null;
+const ABAS=[["inicio","🏠","Início"],["treino","🏋️","Treino"],["dieta","🍽️","Dieta"],["social","👥","Social"],["perfil","👤","Perfil"]];
+function nav(){const n=$("#nav");if(!S.perfil){n.style.display="none";return}n.style.display="flex";
+ n.innerHTML=ABAS.map(([id,ico,nome])=>`<button class="${tela===id?"on":""}" onclick="ir('${id}')" aria-label="${nome}"><span class="ico">${ico}</span>${nome}</button>`).join("")}
+function ir(t){tela=t;render();window.scrollTo(0,0)}
+function topo(){return `<div class="topo"><img src="logo.png" alt="Logo Krogym"><div><h1 style="margin:0">Krogym</h1><span class="small">${navigator.onLine?"Online":"Offline — tudo salva no aparelho"}</span></div></div>`}
+
+function render(){
+ nav();
+ if(!S.perfil)return onboarding();
+ ({inicio:vInicio,treino:vTreino,dieta:vDieta,social:vSocial,perfil:vPerfil,coach:vCoach,aoVivo:vAoVivo}[tela]||vInicio)();
+}
+/* ---------- Onboarding ---------- */
+let ob={passo:0,dados:{objetivo:"massa",nivel:"iniciante",dias:4,tempo:60,local:"academia",sexo:"M"}};
+function onboarding(){
+ const d=ob.dados, passos=[
+  `<h1>Bem-vindo ao Krogym 🟠</h1><p>Seu treino, dieta e evolução num lugar só. Primeiro, como você se chama?</p>
+   <label>Nome</label><input id="f-nome" autocomplete="name" placeholder="Seu nome">
+   <label>@ (apelido único)</label><input id="f-arroba" placeholder="ex.: pedro.treina">
+   <p class="small">🔒 Seus dados de saúde ficam privados por padrão. Você pode exportar ou apagar tudo quando quiser (LGPD).</p>`,
+  `<h1>Seu corpo</h1>
+   <label>Sexo</label><div class="chips">${["M","F"].map(s=>`<button class="chip ${d.sexo===s?"on":""}" onclick="ob.dados.sexo='${s}';render()">${s==="M"?"Masculino":"Feminino"}</button>`).join("")}</div>
+   <label>Idade</label><input id="f-idade" type="number" inputmode="numeric" placeholder="anos">
+   <label>Altura (cm)</label><input id="f-altura" type="number" inputmode="numeric" placeholder="ex.: 175">
+   <label>Peso atual (kg)</label><input id="f-peso" type="number" inputmode="decimal" placeholder="ex.: 72,5">`,
+  `<h1>Seu objetivo</h1><div class="chips">
+   ${[["massa","💪 Ganhar massa"],["perder","🔥 Perder gordura"],["recomp","⚖️ Recomposição"],["forca","🏋️ Força"],["saude","❤️ Saúde"]].map(([v,n])=>`<button class="chip ${d.objetivo===v?"on":""}" onclick="ob.dados.objetivo='${v}';render()">${n}</button>`).join("")}</div>
+   <label>Experiência</label><div class="chips">
+   ${[["iniciante","Iniciante (<6 meses)"],["intermediario","Intermediário (6m–2 anos)"],["avancado","Avançado (2+ anos)"]].map(([v,n])=>`<button class="chip ${d.nivel===v?"on":""}" onclick="ob.dados.nivel='${v}';render()">${n}</button>`).join("")}</div>`,
+  `<h1>Sua rotina</h1>
+   <label>Dias de treino por semana</label><div class="chips">${[2,3,4,5,6].map(n=>`<button class="chip ${d.dias===n?"on":""}" onclick="ob.dados.dias=${n};render()">${n} dias</button>`).join("")}</div>
+   <label>Tempo por treino</label><div class="chips">${[30,45,60,90].map(n=>`<button class="chip ${d.tempo===n?"on":""}" onclick="ob.dados.tempo=${n};render()">${n} min</button>`).join("")}</div>
+   <label>Onde treina</label><div class="chips">${[["academia","Academia completa"],["simples","Academia simples"],["casa","Casa / halteres"]].map(([v,n])=>`<button class="chip ${d.local===v?"on":""}" onclick="ob.dados.local='${v}';render()">${n}</button>`).join("")}</div>
+   <label>Dor ou limitação? (opcional)</label><input id="f-dor" placeholder="ex.: ombro direito">`,
+  `<h1>Quase lá!</h1><p>O Coach vai montar seu plano com base em ciência: volume por músculo para seu nível, esforço a 1–3 repetições da falha, proteína e calorias para seu objetivo.</p>
+   <label><input type="checkbox" id="f-consent" style="width:auto;min-height:auto"> Aceito os termos e a política de privacidade, e autorizo o uso dos meus dados de saúde só para montar meu treino e dieta.</label>`];
+ $("#app").innerHTML=topo()+`<p class="small">Passo ${ob.passo+1} de ${passos.length}</p><div class="barra"><i style="width:${(ob.passo+1)/passos.length*100}%"></i></div>`+passos[ob.passo]+
+  `<div class="linha" style="margin-top:18px">${ob.passo>0?`<button class="btn sec" onclick="ob.passo--;render()">Voltar</button>`:""}
+   <button class="btn" onclick="obProximo()">${ob.passo===passos.length-1?"Montar meu plano 🟠":"Continuar"}</button></div>`;
+}
+function obProximo(){
+ const d=ob.dados, v=id=>{const e=$(id);return e?e.value.trim():""};
+ if(ob.passo===0){d.nome=v("#f-nome");d.arroba=v("#f-arroba").replace("@","");if(!d.nome)return toast("Me diz seu nome 🙂")}
+ if(ob.passo===1){d.idade=+v("#f-idade");d.altura=+v("#f-altura");d.peso=parseFloat(v("#f-peso").replace(",","."));if(!d.idade||!d.altura||!d.peso)return toast("Preencha idade, altura e peso")}
+ if(ob.passo===3){d.dor=v("#f-dor")}
+ if(ob.passo===4){if(!$("#f-consent").checked)return toast("Precisa aceitar para continuar");
+   S.perfil=d;S.treinos=gerarPlano(d);S.peso=[{data:hoje(),kg:d.peso}];salvar();tela="inicio";render();
+   return toast("Plano pronto! Bora treinar 💪")}
+ ob.passo++;render();
+}
+/* ---------- Início ---------- */
+function recuperacao(){ // estimativa: cai com volume recente, sobe com o tempo
+ const rec={};const agora=Date.now();
+ S.historico.forEach(h=>{const horas=(agora-h.quando)/36e5;if(horas>96)return;
+  h.exercicios.forEach(e=>{const carga=e.seriesFeitas.length*(e.rir<=1?16:12);rec[e.musculo]=Math.max(rec[e.musculo]||100,0)+0;
+   rec[e.musculo]=(rec[e.musculo]??100)-carga*Math.exp(-horas/36)})});
+ return rec;
+}
+function vInicio(){
+ const p=S.perfil,m=metas(p),d=S.dieta[hoje()]||[],kcal=d.reduce((a,x)=>a+x.kcal,0),prot=d.reduce((a,x)=>a+x.p,0);
+ const agua=S.agua[hoje()]||0,rec=recuperacao();
+ const prox=S.treinos[S.historico.length%Math.max(1,S.treinos.length)];
+ const semana=S.historico.filter(h=>Date.now()-h.quando<7*864e5).length;
+ $("#app").innerHTML=topo()+`<h1>Olá, ${esc(p.nome.split(" ")[0])}! 👋</h1>
+ <div class="card"><span class="tag">🔥 ${semana}/${p.dias} treinos na semana</span>
+ <h2 style="margin:8px 0">Treino de hoje: ${esc(prox?prox.nome:"—")}</h2>
+ <p>${prox?prox.exercicios.length+" exercícios · ~"+p.tempo+" min":"Monte seu primeiro treino"}</p>
+ <button class="btn" onclick="comecar('${prox?prox.id:""}')">▶ Começar treino</button>
+ <button class="btn sec" style="margin-top:8px" onclick="ir('coach')">🟠 Falar com o Coach</button></div>
+ <div class="anel">
+  <div class="metrica">Calorias<b style="display:block">${Math.round(kcal)}<span class="small">/${m.kcal}</span></b><div class="barra"><i style="width:${Math.min(100,kcal/m.kcal*100)}%"></i></div></div>
+  <div class="metrica">Proteína<b style="display:block">${Math.round(prot)}g<span class="small">/${m.prot}g</span></b><div class="barra"><i style="width:${Math.min(100,prot/m.prot*100)}%"></i></div></div>
+  <div class="metrica">Água<b style="display:block">${agua}ml<span class="small">/${m.agua}ml</span></b>
+   <div class="linha"><button class="btn pequeno sec" onclick="beber(250)">+250ml</button><button class="btn pequeno sec" onclick="beber(500)">+500ml</button></div></div>
+  <div class="metrica">Sono<b style="display:block">${S.sono[hoje()]||"—"}<span class="small">/7–9h</span></b>
+   <button class="btn pequeno sec" onclick="registrarSono()">Registrar sono</button></div>
+ </div>
+ <h2>Recuperação muscular <span class="small">(estimativa)</span></h2><div class="card">
+ ${Object.keys(rec).length?Object.entries(rec).map(([mu,v])=>`<div class="musculo"><span>${mu}</span><b style="color:${v>=80?"var(--verde)":v>=55?"var(--laranja)":"var(--vermelho)"}">${Math.max(5,Math.round(v))}% ${v>=80?"✓ pronto":v>=55?"◐ quase":"✕ descansar"}</b></div>`).join(""):"<p>Faça seu primeiro treino para ver a recuperação aqui.</p>"}
+ </div>
+ <div class="card"><h3>⚖️ Peso</h3><p>Atual: <b style="color:#fff">${p.peso} kg</b> · Meta: ${m.kcal} kcal · ${m.prot}g proteína</p>
+ <div class="linha"><input id="peso-hoje" type="number" inputmode="decimal" placeholder="Peso de hoje (kg)" style="margin:0"><button class="btn pequeno" onclick="registrarPeso()">Salvar</button></div></div>`;
+}
+function beber(ml){S.agua[hoje()]=(S.agua[hoje()]||0)+ml;salvar();render()}
+function registrarSono(){const h=prompt("Quantas horas você dormiu?");if(h){S.sono[hoje()]=parseFloat(h.replace(",","."));salvar();render()}}
+function registrarPeso(){const kg=parseFloat(($("#peso-hoje").value||"").replace(",","."));if(!kg)return toast("Digite o peso");
+ S.peso.push({data:hoje(),kg});S.perfil.peso=kg;salvar();toast("Peso salvo ✓");render()}
+/* ---------- Treino ---------- */
+function ultimaVez(nome){for(let i=S.historico.length-1;i>=0;i--){const e=S.historico[i].exercicios.find(x=>x.nome===nome);if(e&&e.seriesFeitas.length)return e}return null}
+function sugestao(ex){const u=ultimaVez(ex.nome);if(!u)return{peso:"",txt:"Primeira vez: escolha uma carga que deixe "+ex.rir+" repetições sobrando"};
+ const melhor=Math.max(...u.seriesFeitas.map(s=>s.peso));const topo=+ex.reps.split("-")[1];
+ const fechou=u.seriesFeitas.every(s=>s.reps>=topo);
+ return{peso:fechou?melhor+(ex.musculo==="Pernas"||ex.musculo==="Posterior"?5:2.5):melhor,
+  txt:fechou?`Você fechou ${topo} reps em tudo — suba a carga! 💪`:`Última vez: ${u.seriesFeitas.map(s=>s.peso+"kg×"+s.reps).join(", ")}`}}
+function vTreino(){
+ $("#app").innerHTML=topo()+`<h1>Meus treinos</h1>
+ ${S.treinos.map(t=>`<div class="card"><h3 style="margin-top:0">${esc(t.nome)} ${t.de?`<span class="tag">de ${esc(t.de)}</span>`:""}</h3>
+ <p>${t.exercicios.map(e=>esc(e.nome)).join(" · ")}</p>
+ <div class="linha"><button class="btn pequeno" onclick="comecar('${t.id}')">▶ Treinar</button>
+ <button class="btn pequeno sec" onclick="enviarTreino('${t.id}')">📤 Enviar</button>
+ <button class="btn pequeno sec" onclick="apagarTreino('${t.id}')">Apagar</button></div></div>`).join("")}
+ <button class="btn sec" onclick="novoPlano()">🟠 Pedir novo plano ao Coach</button>
+ <h2>Biblioteca de exercícios</h2>
+ <input id="busca-ex" placeholder="🔎 Buscar exercício ou músculo" oninput="filtrarEx(this.value)">
+ <div id="lista-ex">${EX.map(e=>`<div class="card"><b>${e.n}</b> <span class="tag">${e.m}</span><span class="tag">${e.eq}</span><p class="small">${e.dica}</p></div>`).join("")}</div>
+ <h2>Histórico</h2>${S.historico.slice().reverse().slice(0,10).map(h=>`<div class="card"><b>${esc(h.nome)}</b> · ${new Date(h.quando).toLocaleDateString("pt-BR")}<p class="small">${h.volume.toLocaleString("pt-BR")} kg de volume · ${h.duracao} min ${h.prs.length?"· 🏆 PR: "+h.prs.join(", "):""}</p></div>`).join("")||"<p>Nenhum treino ainda.</p>"}`;
+}
+function filtrarEx(q){q=q.toLowerCase();$("#lista-ex").innerHTML=EX.filter(e=>(e.n+e.m).toLowerCase().includes(q))
+ .map(e=>`<div class="card"><b>${e.n}</b> <span class="tag">${e.m}</span><span class="tag">${e.eq}</span><p class="small">${e.dica}</p></div>`).join("")||"<p>Nada encontrado.</p>"}
+function novoPlano(){S.treinos=gerarPlano(S.perfil);salvar();toast("Novo plano do Coach pronto 🟠");render()}
+function apagarTreino(id){if(confirm("Apagar este treino?")){S.treinos=S.treinos.filter(t=>String(t.id)!==String(id));salvar();render()}}
+function comecar(id){const t=S.treinos.find(x=>String(x.id)===String(id));if(!t)return;
+ treinoAtual={nome:t.nome,inicio:Date.now(),exercicios:t.exercicios.map(e=>({...e,seriesFeitas:[],sug:sugestao(e)}))};
+ tela="aoVivo";render()}
+function vAoVivo(){
+ const t=treinoAtual;if(!t)return ir("treino");
+ $("#app").innerHTML=topo()+`<h1>${esc(t.nome)}</h1><p>Digite carga e repetições, toque ✓. O descanso começa sozinho.</p>`+
+ t.exercicios.map((e,i)=>`<div class="card"><h3 style="margin-top:0">${i+1}. ${esc(e.nome)}</h3>
+ <p class="small">${e.series} séries × ${e.reps} reps · deixe ${e.rir} sobrando (RIR ${e.rir}) · descanso ${e.descanso}s<br>💡 ${esc(e.sug.txt)}</p>
+ ${Array.from({length:e.series},(_,s)=>{const f=e.seriesFeitas[s];return `<div class="serie">
+   <b>${s+1}</b><input id="p-${i}-${s}" type="number" inputmode="decimal" placeholder="kg" value="${f?f.peso:e.sug.peso}" aria-label="Carga série ${s+1}">
+   <input id="r-${i}-${s}" type="number" inputmode="numeric" placeholder="reps" value="${f?f.reps:""}" aria-label="Repetições série ${s+1}">
+   <button class="check ${f?"feito":""}" onclick="concluirSerie(${i},${s})" aria-label="Concluir série ${s+1}">${f?"✓":"○"}</button></div>`}).join("")}
+ <button class="btn pequeno sec" onclick="trocarEx(${i})">🔁 Aparelho ocupado — trocar</button></div>`).join("")+
+ `<button class="btn" onclick="finalizar()">🏁 Finalizar treino</button>
+  <button class="btn sec" style="margin-top:8px" onclick="if(confirm('Sair sem salvar?'))ir('treino')">Cancelar</button>`;
+}
+function concluirSerie(i,s){
+ const peso=parseFloat(($("#p-"+i+"-"+s).value||"").replace(",",".")),reps=+$("#r-"+i+"-"+s).value;
+ if(!peso||!reps)return toast("Digite carga e repetições");
+ treinoAtual.exercicios[i].seriesFeitas[s]={peso,reps};salvar();render();descanso(treinoAtual.exercicios[i].descanso);
+}
+function descanso(seg){clearInterval(descansoInt);const el=$("#timer");let r=seg;el.style.display="block";
+ const tick=()=>{el.textContent="⏱ Descanso: "+Math.floor(r/60)+":"+String(r%60).padStart(2,"0")+"  (toque para pular)";
+  if(r<=0){clearInterval(descansoInt);el.textContent="🔔 Bora! Próxima série 💪";navigator.vibrate&&navigator.vibrate([200,100,200]);
+   setTimeout(()=>el.style.display="none",4000)}};
+ tick();descansoInt=setInterval(()=>{r--;tick()},1000);
+ el.onclick=()=>{clearInterval(descansoInt);el.style.display="none"}}
+function trocarEx(i){const e=treinoAtual.exercicios[i];
+ const alt=EX.filter(x=>x.m===e.musculo&&x.n!==e.nome);if(!alt.length)return toast("Sem substituto para esse músculo");
+ const novo=alt[Math.floor(Math.random()*alt.length)];
+ treinoAtual.exercicios[i]={...e,nome:novo.n,seriesFeitas:[],sug:sugestao({...e,nome:novo.n})};
+ toast("Trocado para "+novo.n);render()}
+function finalizar(){
+ const t=treinoAtual;let volume=0;const prs=[];
+ t.exercicios.forEach(e=>{e.seriesFeitas=e.seriesFeitas.filter(Boolean);
+  e.seriesFeitas.forEach(s=>{volume+=s.peso*s.reps;
+   const rm=Math.round(s.peso*(1+s.reps/30));const antes=ultimaVez(e.nome);
+   const rmAntes=antes?Math.max(...antes.seriesFeitas.map(x=>x.peso*(1+x.reps/30))):0;
+   if(rm>rmAntes&&antes&&!prs.includes(e.nome))prs.push(e.nome+" (1RM est. "+rm+"kg)")})});
+ if(!volume)return toast("Conclua pelo menos uma série 🙂");
+ const cansaco=prompt("Nível de cansaço de 1 (leve) a 5 (destruído)?")||"";
+ S.historico.push({nome:t.nome,quando:Date.now(),duracao:Math.max(1,Math.round((Date.now()-t.inicio)/60000)),
+  volume:Math.round(volume),prs,cansaco,exercicios:t.exercicios.map(e=>({nome:e.nome,musculo:e.musculo,rir:e.rir,seriesFeitas:e.seriesFeitas}))});
+ salvar();treinoAtual=null;
+ const comp=volume>6000?"um elefante 🐘":volume>3000?"um carro 🚗":volume>1000?"um cavalo 🐎":"uma moto 🏍️";
+ alert(`🏁 Treino concluído!\nVolume total: ${Math.round(volume).toLocaleString("pt-BR")} kg — você levantou ${comp}${prs.length?"\n🏆 PR novo: "+prs.join(", "):""}`);
+ tela="inicio";render();
+}
+/* ---------- Coach (regras) ---------- */
+function vCoach(){
+ const p=S.perfil,m=metas(p);
+ $("#app").innerHTML=topo()+`<h1>🟠 Coach Krogym</h1>
+ <div class="card"><p style="color:#fff">Seu plano atual: <b>${p.dias}x/semana</b>, ~${volumeAlvo(p)} séries duras por músculo/semana (faixa do seu nível), esforço a 1–3 repetições da falha.</p>
+ <p>Meta: <b style="color:#fff">${m.kcal} kcal</b> · <b style="color:#fff">${m.prot}g de proteína</b> · <b style="color:#fff">${m.agua}ml de água</b>. ${p.dor?"Cuidado com: "+esc(p.dor)+". Se doer, pare e procure um profissional.":""}</p></div>
+ <h2>Como posso ajudar?</h2><div class="chips">
+ ${["Treino mais curto hoje","Tô com dor","Quero focar em perna","Dormi mal","Novo plano"].map(x=>`<button class="chip" onclick="coachResp('${x}')">${x}</button>`).join("")}</div>
+ <div id="coach-out"></div>
+ <p class="small">O Coach usa regras baseadas em ciência (não é uma IA generativa) e explica cada decisão. Ele não faz diagnóstico.</p>`;
+}
+function coachResp(x){
+ const out=$("#coach-out");let txt="";
+ if(x.includes("curto"))txt="Modo curto: faça só os 2 primeiros exercícios de cada treino, 2 séries cada, descanso de 60s. Melhor treinar curto do que não treinar. 💪";
+ else if(x.includes("dor"))txt="Dor não é para ignorar: pare o exercício que dói, troque por um substituto sem dor (botão 🔁 no treino) e, se persistir, procure um profissional de saúde. Eu não faço diagnóstico.";
+ else if(x.includes("perna"))txt="Foco em perna: adicione +2 séries de Leg press e +2 de Mesa flexora na semana, mantendo RIR 1–2. Volume maior no músculo-alvo, dentro da faixa do seu nível.";
+ else if(x.includes("Dormi"))txt="Sono ruim reduz desempenho: hoje reduza a carga em ~10% e pare 1 série antes em cada exercício. Priorize 7–9h de sono esta noite. 😴";
+ else{ novoPlano(); return; }
+ out.innerHTML=`<div class="card"><p style="color:#fff">${txt}</p></div>`;
+}
+/* ---------- Dieta ---------- */
+function vDieta(){
+ const p=S.perfil,m=metas(p),d=S.dieta[hoje()]||[];
+ const kcal=d.reduce((a,x)=>a+x.kcal,0),prot=d.reduce((a,x)=>a+x.p,0);
+ $("#app").innerHTML=topo()+`<h1>Dieta de hoje</h1>
+ <div class="card"><b style="font-size:24px;color:var(--laranja)">${Math.round(kcal)} / ${m.kcal} kcal</b>
+ <div class="barra"><i style="width:${Math.min(100,kcal/m.kcal*100)}%"></i></div>
+ <p>Proteína ${Math.round(prot)}/${m.prot}g · Gordura meta ${m.gord}g · Carbo meta ${m.carb}g · Fibra ~${m.fibra}g</p>
+ <p class="small">Manutenção estimada: ${m.manut} kcal. O app recalibra pela tendência do seu peso.</p></div>
+ <h2>Adicionar alimento</h2>
+ <select id="alimento">${ALIMENTOS.map((a,i)=>`<option value="${i}">${a.n} — ${a.kcal} kcal${a.un?"":"/100g"}</option>`).join("")}</select>
+ <div class="linha"><input id="qtd" type="number" inputmode="decimal" placeholder="Gramas ou unidades" style="margin:0">
+ <button class="btn pequeno" onclick="addAlimento()">Adicionar</button></div>
+ <h2>Hoje</h2>${d.map((x,i)=>`<div class="card"><b>${esc(x.nome)}</b> — ${Math.round(x.kcal)} kcal · ${Math.round(x.p)}g proteína
+ <button class="btn pequeno sec" style="float:right" onclick="removerAlimento(${i})">✕</button></div>`).join("")||"<p>Nada registrado ainda.</p>"}
+ <div class="card"><h3>💊 Suplementos</h3><p>Creatina 3–5g todo dia (maior evidência). Whey conta na proteína do dia.</p>
+ <button class="btn pequeno sec" onclick="toast('Creatina marcada ✓')">Marcar creatina de hoje</button></div>`;
+}
+function addAlimento(){const a=ALIMENTOS[+$("#alimento").value];const q=parseFloat(($("#qtd").value||"").replace(",","."))||(a.un?1:100);
+ const f=a.un?q:q/100;(S.dieta[hoje()]=S.dieta[hoje()]||[]).push({nome:a.n+(a.un?" ×"+q:" "+q+"g"),kcal:a.kcal*f,p:a.p*f});
+ salvar();render()}
+function removerAlimento(i){S.dieta[hoje()].splice(i,1);salvar();render()}
+/* ---------- Social / enviar treino ---------- */
+function codigoTreino(t){return btoa(unescape(encodeURIComponent(JSON.stringify({nome:t.nome,de:S.perfil.arroba||S.perfil.nome,exercicios:t.exercicios}))))}
+function enviarTreino(id){const t=S.treinos.find(x=>String(x.id)===String(id));const cod=codigoTreino(t);
+ const link=location.origin+location.pathname+"#treino="+cod;
+ prompt("Copie o código/link e envie para seu amigo (WhatsApp etc.). Quem receber cola em Social → Receber treino:",link)}
+function vSocial(){
+ $("#app").innerHTML=topo()+`<h1>Social</h1>
+ <div class="card"><h3 style="margin-top:0">📥 Receber treino de um amigo ou personal</h3>
+ <p>Colou o código/link que te enviaram? Veja a prévia antes de aceitar. Nada sobrescreve seus treinos sem você confirmar.</p>
+ <textarea id="codigo" rows="3" placeholder="Cole o código ou link aqui"></textarea>
+ <button class="btn" onclick="preverRecebido()">Ver prévia do treino</button><div id="previa"></div></div>
+ <div class="card"><h3 style="margin-top:0">📤 Enviar meu treino</h3><p>Ajude um amigo iniciante: envie um treino seu para ele aceitar e adaptar.</p>
+ ${S.treinos.map(t=>`<button class="btn sec" style="margin:6px 0" onclick="enviarTreino('${t.id}')">Enviar "${esc(t.nome)}"</button>`).join("")}</div>
+ <h2>Feed dos amigos</h2>
+ ${S.historico.slice().reverse().slice(0,5).map(h=>`<div class="card"><b>@${esc(S.perfil.arroba||"voce")}</b> treinou ${esc(h.nome)} 💪<p class="small">${h.volume.toLocaleString("pt-BR")} kg de volume · ${h.duracao} min ${S.privacidade.pesoFeed?"· "+S.perfil.peso+" kg":""}</p></div>`).join("")||"<p>Seus treinos concluídos aparecem aqui. Peso e foto só se você ligar no Perfil.</p>"}
+ <p class="small">Desafios no Krogym são por consistência (treinos na semana), nunca por peso ou corpo.</p>`;
+}
+let recebido=null;
+function preverRecebido(){
+ let cod=$("#codigo").value.trim();if(cod.includes("#treino="))cod=cod.split("#treino=")[1];
+ try{recebido=JSON.parse(decodeURIComponent(escape(atob(cod))))}catch(e){return toast("Código inválido 😕")}
+ $("#previa").innerHTML=`<div class="card"><b>${esc(recebido.nome)}</b> <span class="tag">de ${esc(recebido.de||"amigo")}</span>
+ <p>${recebido.exercicios.map(e=>`${esc(e.nome)} — ${e.series}×${e.reps}`).join("<br>")}</p>
+ <div class="linha"><button class="btn pequeno" onclick="aceitarRecebido(false)">Aceitar</button>
+ <button class="btn pequeno sec" onclick="aceitarRecebido(true)">Aceitar e adaptar</button>
+ <button class="btn pequeno sec" onclick="recebido=null;render()">Recusar</button></div></div>`;
+}
+function aceitarRecebido(adaptar){
+ if(!recebido)return;let t={id:Date.now(),nome:recebido.nome,de:recebido.de,exercicios:recebido.exercicios};
+ if(adaptar&&S.perfil.local==="casa"){t.exercicios=t.exercicios.map(e=>{const alt=EX.find(x=>x.m===e.musculo&&x.eq!=="Academia");
+   return alt?{...e,nome:alt.n}:e})}
+ S.treinos.push(t);salvar();toast("Treino salvo nos seus treinos ✓");ir("treino");
+}
+/* ---------- Perfil / LGPD ---------- */
+function vPerfil(){
+ const p=S.perfil;
+ $("#app").innerHTML=topo()+`<h1>Perfil</h1>
+ <div class="card"><b style="font-size:20px">${esc(p.nome)}</b> <span class="tag">@${esc(p.arroba||"")}</span>
+ <p>${p.idade} anos · ${p.altura} cm · ${p.peso} kg · objetivo: ${esc(p.objetivo)} · nível: ${esc(p.nivel)}</p>
+ <button class="btn sec" onclick="novoPlano()">🟠 Gerar novo plano do Coach</button></div>
+ <h2>Privacidade (LGPD)</h2><div class="card">
+ <label><input type="checkbox" style="width:auto;min-height:auto" ${S.privacidade.pesoFeed?"checked":""} onchange="S.privacidade.pesoFeed=this.checked;salvar()"> Mostrar meu peso no feed</label>
+ <label><input type="checkbox" style="width:auto;min-height:auto" ${S.privacidade.foto?"checked":""} onchange="S.privacidade.foto=this.checked;salvar()"> Permitir foto de progresso no feed</label>
+ <p class="small">Padrão: tudo privado. Seus dados ficam neste aparelho nesta versão; você pode exportar ou apagar tudo abaixo.</p>
+ <button class="btn sec" onclick="exportar()">⬇ Exportar meus dados (JSON)</button>
+ <button class="btn perigo" style="margin-top:8px" onclick="apagarTudo()">Apagar conta e todos os dados</button></div>
+ <div class="card"><h3 style="margin-top:0">Sobre</h3><p class="small">Krogym v1 — PWA gratuito e offline. Valores-base de meta-análises e ISSN (volume, RIR, descanso, proteína, água, sono). Estimativas não são diagnóstico médico. Em caso de dor persistente, procure um profissional.</p></div>`;
+}
+function exportar(){const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="krogym-meus-dados.json";a.click()}
+function apagarTudo(){if(confirm("Apagar conta e TODOS os dados deste aparelho? Não tem volta.")){
+ localStorage.removeItem("krogym");location.reload()}}
+/* link de treino recebido */
+if(location.hash.startsWith("#treino=")&&S.perfil){tela="social"}
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

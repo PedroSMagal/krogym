@@ -1,0 +1,18 @@
+KROGYM v1 — PWA gratuito, offline, Android + iOS pelo navegador.
+
+COMO USAR AGORA: abra index.html no navegador do celular ou computador.
+Para instalar como app e funcionar 100% offline, publique a pasta de graça
+(ex.: GitHub Pages, Netlify Drop ou Cloudflare Pages — planos gratuitos),
+abra o link no celular e toque em "Adicionar à tela inicial".
+
+O QUE JÁ FUNCIONA: cadastro passo a passo, plano do Coach (motor de regras,
+sem IA paga), treino ao vivo (carga sugerida pela última vez, descanso com
+vibração, trocar exercício, PR/1RM estimado, volume total), recuperação
+muscular estimada, dieta com metas científicas, água, sono, peso, enviar
+treino para outra pessoa por código/link com prévia e adaptação, privacidade
+LGPD (exportar/apagar dados), tudo salvo no aparelho e offline.
+
+LIMITES HONESTOS DESTA V1: sem servidor/contas na nuvem ainda (dados ficam
+no aparelho; social/feed é local e o envio de treino é por código/link).
+Próximo passo gratuito: Supabase/Firebase free tier para contas e feed real.
+GIFs de exercícios: usar biblioteca licenciada/própria na v2.
