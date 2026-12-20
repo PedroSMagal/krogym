@@ -1,0 +1,15 @@
+{
+  "name": "KROGYM — Treino, Ciência e Evolução",
+  "short_name": "Krogym",
+  "description": "App de academia offline-first baseado em ciência do exercício.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#FE6402",
+  "orientation": "portrait",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
