@@ -23,7 +23,7 @@ Testar no computador: `python3 -m http.server 8000` e abrir `http://localhost:80
 - **Sem conta nem sincronização na nuvem.** Backup: Perfil → Exportar (copiar texto) e Restaurar. Limpar os dados do navegador apaga tudo.
 - **Social (amigos, feed, desafios, treinar junto)** precisa de servidor. Opção gratuita: Supabase com Row Level Security. Não implementado.
 - **Enviar treino** funciona por código de texto (WhatsApp), sem servidor; link, QR e modo personal com revogação exigem servidor.
-- Sem animações de exercício, fotos de progresso, lembretes por notificação, Strava, unidade lb e técnicas como drop set.
+- Sem fotos de progresso, lembretes por notificação, Strava, unidade lb e técnicas como drop set.
 - Recuperação muscular, 1RM, % de gordura e calorias são estimativas, não medição médica.
 
 ## Rodada 2 de correções (20/12/2026)
@@ -36,3 +36,7 @@ Testar no computador: `python3 -m http.server 8000` e abrir `http://localhost:80
 - Exportar baixa arquivo JSON; importar/restaurar aceita esse arquivo. Contato do responsável (LGPD) editável no Perfil e exibido na política.
 - Finalizar treino incompleto pede confirmação; trocar exercício mostra lista de substitutos, não transfere séries feitas e tem desfazer.
 - Arquivos novos: `fixes.js` (correções) e `qr.js` (QR local). Limites honestos: sem conta/sincronização/feed em tempo real, sem GIFs de exercício, sem Strava/música nesta versão.
+
+## Animações de execução (20/12/2026)
+- Botão **Ver execução** no treino ao vivo e na prévia do treino recebido: animação em loop de todos os 41 exercícios do banco, com 3 dicas curtas cada.
+- As animações são **geradas em código** (`gifs.js`, SVG animado de boneco articulado laranja/preto) — sem GIF/foto de terceiros, por licença; funcionam offline e respeitam `prefers-reduced-motion` (mostram a posição final parada). Limite honesto: é um boneco estilizado do padrão de movimento, não um GIF realista de pessoa.

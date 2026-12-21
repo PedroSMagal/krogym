@@ -35,3 +35,17 @@ nav button:active{transform:scale(.96)}
 table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:6px 4px;border-bottom:1px solid var(--sf2);text-align:left;vertical-align:top}
 .tag{display:inline-block;font-size:.72rem;border:1px solid var(--bl);color:var(--bl);border-radius:6px;padding:0 5px}
 img.lg{display:none}
+
+.kg-btn{width:100%;min-height:52px;margin:6px 0;background:color-mix(in srgb,var(--or) 18%,transparent);color:var(--or);border:1px solid color-mix(in srgb,var(--or) 55%,transparent)}
+.kg-box{background:var(--sf2);border-radius:12px;padding:10px;margin:0 0 10px}
+.kg-svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.kg-limb{stroke:var(--tx);stroke-width:7;stroke-linecap:round}
+.kg-torso{stroke:var(--or);stroke-width:9;stroke-linecap:round}
+.kg-back{opacity:.35}
+.kg-head{fill:var(--tx)}
+.kg-prop{stroke:var(--mu);stroke-width:3;stroke-linecap:round}
+.kg-fill{fill:var(--or)}
+.kg-plate{stroke:var(--or);stroke-width:7;stroke-linecap:round}
+.kg-plate-c{fill:none;stroke:var(--or);stroke-width:5}
+.kg-cable{stroke:var(--mu);stroke-width:2.5;stroke-dasharray:4 3}
+.kg-tips{margin:6px 0 2px;padding-left:20px}.kg-tips li{margin:3px 0}
